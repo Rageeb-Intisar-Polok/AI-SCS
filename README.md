@@ -1,4 +1,4 @@
-# AI-SCS — Task 001: local filesystem foundation
+# AI-SCS — local development agent
 
 Requires Python 3.9+. Standard library only.
 
@@ -12,7 +12,10 @@ Requires Python 3.9+. Standard library only.
     python -m unittest -v
 
 ## Commands
-`help`, `pwd`, `ls`, `tree`, `read <filename>`, `create <filename>`, `exit`
+`help`, `pwd`, `ls`, `tree`, `read <filename>`, `create <filename>`, `run <command>`, `exit`
+
+`run` asks before starting a program and is **not** limited to the workspace (see [security](docs/security.md)).
+Example: `run git status`. Set `AI_SCS_TIMEOUT` (seconds, default 300) to change the timeout.
 
 ## Documentation
 Start at [AI_START_HERE.md](AI_START_HERE.md). It routes to the files in `docs/`.

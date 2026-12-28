@@ -6,6 +6,7 @@ from pathlib import Path
 
 from agent.command_handler import CommandHandler
 from tools.filesystem import FileSystem
+from tools.terminal import Terminal
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -32,7 +33,9 @@ class DocumentationTests(unittest.TestCase):
     def test_every_command_is_documented(self):
         doc = read("docs/modules/command-handler.md")
         with tempfile.TemporaryDirectory() as temp:
-            help_text = CommandHandler(FileSystem(Path(temp))).handle("help").output
+            filesystem = FileSystem(Path(temp))
+            terminal = Terminal(filesystem.root, confirm=lambda request: False)
+            help_text = CommandHandler(filesystem, terminal).handle("help").output
         for line in help_text.splitlines():
             usage = line.split("  ")[0]
             with self.subTest(usage):

@@ -2,6 +2,7 @@
 | Task | Status |
 |---|---|
 | 001 Local filesystem foundation | Done |
+| 002 Terminal execution engine | Done |
 
 **Suggested next milestone (not yet assigned):** modify files safely inside the workspace (write and edit, no accidental overwrites).
 
