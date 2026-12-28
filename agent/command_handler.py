@@ -1,12 +1,14 @@
-"""Turns a line of text into a filesystem call and a result.
+"""Turns a line of text into a tool call and a result.
 
 Never prints or reads input, so a future GUI can reuse it unchanged.
 """
+import shlex
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from tools.filesystem import FileSystem, FileSystemError
+from tools.terminal import ExecutionCancelled, ExecutionResult, Terminal, TerminalError
 
 
 @dataclass(frozen=True)
@@ -29,9 +31,34 @@ def _label(path: Path) -> str:
     return f"{path.name}/" if path.is_dir() else path.name
 
 
+def _split(line: str) -> list[str]:
+    """Split into arguments. Quotes group words; backslashes stay literal."""
+    lexer = shlex.shlex(line, posix=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""  # '#' is an ordinary character here
+    lexer.escape = ""  # keeps Windows paths such as src\\app intact
+    return list(lexer)
+
+
+def _report(result: ExecutionResult) -> str:
+    if result.timed_out:
+        status = "Timed out; the command was stopped."
+    elif result.interrupted:
+        status = "Interrupted; the command was stopped."
+    else:
+        status = f"Exit code: {result.exit_code}"
+    sections = [
+        f"--- {title} ---\n{text.rstrip()}"
+        for title, text in (("stdout", result.stdout), ("stderr", result.stderr))
+        if text
+    ]
+    return "\n".join([*sections, f"{status} ({result.duration:.2f}s)"])
+
+
 class CommandHandler:
-    def __init__(self, filesystem: FileSystem) -> None:
+    def __init__(self, filesystem: FileSystem, terminal: Terminal) -> None:
         self._fs = filesystem
+        self._terminal = terminal
         # One table drives both dispatch and help, so they cannot drift apart.
         self._commands = {
             "help": Command("help", "Show available commands", False, self._help),
@@ -40,6 +67,7 @@ class CommandHandler:
             "tree": Command("tree", "Display directory structure", False, self._tree),
             "read": Command("read <filename>", "Read a file", True, self._read),
             "create": Command("create <filename>", "Create an empty file", True, self._create),
+            "run": Command("run <command>", "Run a program (asks first)", True, self._run),
             "exit": Command("exit", "Exit application", False, self._exit),
         }
 
@@ -58,6 +86,10 @@ class CommandHandler:
         try:
             return command.run(*args)
         except FileSystemError as error:
+            return CommandResult(f"Error: {error}")
+        except ExecutionCancelled as error:
+            return CommandResult(str(error))
+        except TerminalError as error:
             return CommandResult(f"Error: {error}")
 
     def _help(self) -> CommandResult:
@@ -83,6 +115,13 @@ class CommandHandler:
     def _create(self, filename: str) -> CommandResult:
         self._fs.create_file(filename)
         return CommandResult(f"Created: {filename}")
+
+    def _run(self, command_line: str) -> CommandResult:
+        try:
+            args = _split(command_line)
+        except ValueError as error:  # for example, an unclosed quote
+            return CommandResult(f"Error: {error}")
+        return CommandResult(_report(self._terminal.run(args)))
 
     def _exit(self) -> CommandResult:
         return CommandResult("Goodbye.", should_exit=True)

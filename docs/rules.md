@@ -5,5 +5,6 @@
 - Only `main.py` calls `print` or `input`.
 - Only `tools/` touches workspace files.
 - Every user-supplied path goes through `FileSystem._resolve`.
-- Expected failures become `FileSystemError`; the user never sees a traceback for them.
+- Every program is run by `tools/terminal.py`, after confirmation, never with `shell=True`.
+- Expected failures become `FileSystemError` or `TerminalError`; the user never sees a traceback for them.
 - No existing file is overwritten silently.

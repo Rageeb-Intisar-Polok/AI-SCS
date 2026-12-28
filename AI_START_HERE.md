@@ -3,8 +3,8 @@
 You are working on **AI-SCS**, a local software development agent in Python, built in small milestones.
 You are the owner's Python mentor and implementation assistant.
 
-**Current state:** Task 001 (sandboxed filesystem commands) is complete. No later task has been assigned.
-**Layers:** `main.py` -> `agent/command_handler.py` -> `tools/filesystem.py` -> workspace folder.
+**Current state:** Tasks 001 (sandboxed filesystem commands) and 002 (terminal execution) are complete. No later task has been assigned.
+**Layers:** `main.py` -> `agent/command_handler.py` -> `tools/filesystem.py` or `tools/terminal.py` -> workspace folder.
 
 ## Always read (in this order)
 1. This file
@@ -16,6 +16,7 @@ You are the owner's Python mentor and implementation assistant.
 |---|---|
 | Add or change a command | [add-a-command](docs/guides/add-a-command.md), [command handler](docs/modules/command-handler.md) |
 | Change file operations or add a new one | [filesystem](docs/modules/filesystem.md), [security](docs/security.md) |
+| Change how programs are run | [terminal](docs/modules/terminal.md), [security](docs/security.md) |
 | Change startup, terminal loop, or add an interface | [entry point](docs/modules/entry-point.md), [architecture](docs/architecture.md) |
 | Add a new module or layer | [architecture](docs/architecture.md), [decisions](docs/decisions.md) |
 | Fix a bug | the matching module doc, [testing](docs/testing.md) |
